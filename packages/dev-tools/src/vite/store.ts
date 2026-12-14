@@ -168,8 +168,15 @@ const JSON_INDENT = 2;
 /** Everything a sanitised segment may NOT be spelled with. */
 const NON_SEGMENT_CHARACTERS = /[^a-z0-9]+/g;
 
-/** Leading and trailing dashes, which a segment never keeps. */
-const EDGE_DASHES = /^-+|-+$/g;
+/**
+ * A leading and a trailing dash, which a segment never keeps.
+ *
+ * One dash at each edge is enough, because {@link NON_SEGMENT_CHARACTERS}
+ * has already folded every run of dashes into one. Matching a run here
+ * instead (`-+`) would take time quadratic in a long run of dashes
+ * followed by another character.
+ */
+const EDGE_DASHES = /^-|-$/g;
 
 /**
  * What an errno code looks like, so nothing else is ever echoed.

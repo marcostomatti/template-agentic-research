@@ -28,6 +28,15 @@ import {
  * case below would notice if the platform changed its mind.
  */
 
+/** How many slashes the timing case feeds the endpoint. */
+const SLASH_RUN_LENGTH = 100_000;
+
+/**
+ * How long the timing case may take. Far above a linear read, which
+ * takes a few milliseconds, and far below a quadratic one.
+ */
+const LINEAR_READ_BUDGET_MS = 250;
+
 /** The status payload every case starts from. */
 const STATUS: DevToolsStatus = {
   commit: 'statuscommit',
@@ -353,6 +362,25 @@ describe('what the host is pointed at', () => {
     });
 
     expect(host.endpoint).toBe('/__inner/tools');
+  });
+
+  it('reads a long run of slashes in time that grows with its length', () => {
+    // Arrange: a run of slashes followed by one more character, the
+    // shape on which a trailing-slash regex retries from every slash.
+    const endpoint = `/a${'/'.repeat(SLASH_RUN_LENGTH)}x`;
+
+    // Act
+    const started = performance.now();
+    const host = buildDevToolsHost({
+      config: createConfig({ endpoint }),
+      status: STATUS,
+    });
+    const elapsed = performance.now() - started;
+
+    // Assert: a linear read takes a few milliseconds; the trailing-slash
+    // regex this replaced took about 15 seconds on this length.
+    expect(host.endpoint).toBe('/a/x');
+    expect(elapsed).toBeLessThan(LINEAR_READ_BUDGET_MS);
   });
 
   it('defaults the endpoint when the configured one is blank', () => {
