@@ -307,8 +307,10 @@ export function normaliseDevToolsEndpoint(endpoint?: string): string {
     );
   }
 
-  const trimmed = raw.replace(/\/+$/, '');
-  const segments = trimmed.split('/').filter((segment) => segment !== '');
+  // Dropping empty segments drops trailing and doubled slashes too, in
+  // one linear pass. A trailing-slash regex here took time quadratic in
+  // a run of slashes followed by another character.
+  const segments = raw.split('/').filter((segment) => segment !== '');
   const isLegal = segments.length > 0
     && segments.every((segment) => ENDPOINT_SEGMENT.test(segment))
     && !segments.some((segment) => TRAVERSAL_SEGMENTS.includes(segment));
