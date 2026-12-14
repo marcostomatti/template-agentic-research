@@ -138,7 +138,13 @@ export default defineConfig({
     // which binds every interface, and carries no port of its own.
     // `bun x` rather than `bunx` is the repo-wide form — the CI runner
     // host has the bun binary but not the bunx alias symlink.
-    command: `bun x vite --host ${HOST} --port ${PORT} --strictPort`,
+    //
+    // `--bypass-lock` because vite 8.4 refuses a second dev server for
+    // the same project while one runs, and this suite runs beside a
+    // developer's own `bun run dev` and the e2e servers on purpose. The
+    // port above already keeps it apart.
+    command:
+      `bun x vite --host ${HOST} --port ${PORT} --strictPort --bypass-lock`,
     url: BASE_URL,
 
     // Reused when one is already listening, which makes a repeated run

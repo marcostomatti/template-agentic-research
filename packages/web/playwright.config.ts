@@ -178,7 +178,13 @@ export default defineConfig({
       // which binds every interface, and carries no port of its own.
       // `bun x` rather than `bunx` is the repo-wide form — the CI runner
       // host has the bun binary but not the bunx alias symlink.
-      command: `bun x vite --host ${HOST} --port ${PORT} --strictPort`,
+      //
+      // `--bypass-lock` because vite 8.4 refuses a second dev server for
+      // the same project while one runs, and this config starts two on
+      // purpose, beside a developer's own `bun run dev`. The ports above
+      // already keep them apart.
+      command:
+        `bun x vite --host ${HOST} --port ${PORT} --strictPort --bypass-lock`,
       url: BASE_URL,
 
       // Locally a server already on the port is reused, which makes a
@@ -192,9 +198,10 @@ export default defineConfig({
       // The same app and the same command, served a second time with
       // the automation override on. See the comment block above
       // `DEVTOOLS_SPECS` for why the variable has to live here rather
-      // than in the specs that need it.
-      command:
-        `bun x vite --host ${HOST} --port ${DEVTOOLS_PORT} --strictPort`,
+      // than in the specs that need it. `--bypass-lock` for the reason
+      // the first server gives.
+      command: `bun x vite --host ${HOST} --port ${DEVTOOLS_PORT} `
+        + '--strictPort --bypass-lock',
       url: DEVTOOLS_BASE_URL,
 
       // Playwright merges this over `process.env`, so naming one

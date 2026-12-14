@@ -38,7 +38,7 @@ import {
 // gate, and it is what a new violation on a new page trips.
 //
 // A ledger rule that has STOPPED being violated reds it too, which is
-// the half an allowlist cannot do. The three entries below are debt
+// the half an allowlist cannot do. The four entries below are debt
 // against `@ar/ui`, and the day one of them is repaired this file has
 // to be told: an allowlist would silently keep passing and the ledger
 // would rot into a list of rules nobody is still failing.
@@ -56,6 +56,10 @@ import {
 // colour tokens in `Badge.variants.ts`. See {@link UNNAMED_PROGRESSBAR},
 // {@link UNNAMED_DIALOG} and {@link LOW_CONTRAST} for the per-rule
 // reading, and `progress.txt` for the debt.
+//
+// The fourth, {@link LABEL_NOT_IN_NAME}, came in with axe-core 4.14,
+// which added its rule to the default set. The markup it reads was
+// already there, and it is `@ar/ui`'s too.
 //
 // ## The ledger is also this file's liveness control
 //
@@ -183,7 +187,8 @@ interface LedgerEntry {
   readonly owner: string;
   /**
    * How many nodes break it, where that reading is renderer
-   * independent. Absent for `color-contrast` alone.
+   * independent. Absent for `color-contrast`, and for
+   * `label-content-name-mismatch`, whose count differs by address.
    */
   readonly nodes?: number;
 }
@@ -238,10 +243,29 @@ const LOW_CONTRAST: LedgerEntry = {
   owner: '@ar/ui Badge tone washes and the fg3 token',
 };
 
+/**
+ * WCAG 2.5.3, Label in Name: a control's accessible name must contain
+ * the text it shows. axe-core 4.14 added this rule to its default set,
+ * so the markup it reads predates the bump that started reporting it.
+ * Three `@ar/ui` controls break it: `ProfileMenu`'s trigger is named
+ * "Account — <name>" over the initials it shows, `Select`'s trigger
+ * is named by its field ("Role", "Kind") over the value it shows, and
+ * an open `TreeNav` branch is named by its own label while its text
+ * also holds the labels of the children it shows.
+ *
+ * No node count: it follows how many `Select`s an address draws, so
+ * it differs by address rather than by renderer.
+ */
+const LABEL_NOT_IN_NAME: LedgerEntry = {
+  rule: 'label-content-name-mismatch',
+  owner: '@ar/ui ProfileMenu, Select and TreeNav: name lacks shown text',
+};
+
 /** What every one of the six surfaces is expected to violate. */
 const SURFACE_LEDGER: readonly LedgerEntry[] = [
   UNNAMED_PROGRESSBAR,
   LOW_CONTRAST,
+  LABEL_NOT_IN_NAME,
 ];
 
 /**
@@ -252,8 +276,24 @@ const SURFACE_LEDGER: readonly LedgerEntry[] = [
  * never reaches it. That difference between the two ledgers is itself
  * a reading — a modal address answering the SURFACE set would mean
  * the dialog never opened.
+ *
+ * {@link LABEL_NOT_IN_NAME} is here for a dialog that draws a
+ * `Select` or a `TreeNav`; the account trigger is in the hidden app
+ * root too. A dialog that draws neither answers
+ * {@link MODAL_WITHOUT_MENU_LEDGER}.
  */
 const MODAL_LEDGER: readonly LedgerEntry[] = [
+  UNNAMED_DIALOG,
+  LOW_CONTRAST,
+  LABEL_NOT_IN_NAME,
+];
+
+/**
+ * What a modal address with no `Select` and no `TreeNav` is expected
+ * to violate: {@link MODAL_LEDGER} without {@link LABEL_NOT_IN_NAME}.
+ * The config approval and the failures list are the two.
+ */
+const MODAL_WITHOUT_MENU_LEDGER: readonly LedgerEntry[] = [
   UNNAMED_DIALOG,
   LOW_CONTRAST,
 ];
@@ -530,7 +570,7 @@ test.describe('every modal sub-route', () => {
     await openModal(page, `${withBase(SINGLE_DOMAIN_BASE, 'sources')}/${
       String(pending.sourceId)}/config`);
 
-    await expectLedger(page, MODAL_LEDGER);
+    await expectLedger(page, MODAL_WITHOUT_MENU_LEDGER);
   });
 
   test('the failures list violates only the carried-in ledger', async ({
@@ -551,7 +591,7 @@ test.describe('every modal sub-route', () => {
     await openModal(page, `${withBase(SINGLE_DOMAIN_BASE, 'sources')}/${
       String(subject.source.id)}/failures`);
 
-    await expectLedger(page, MODAL_LEDGER);
+    await expectLedger(page, MODAL_WITHOUT_MENU_LEDGER);
   });
 
   test('the agent editor violates only the carried-in ledger', async ({
