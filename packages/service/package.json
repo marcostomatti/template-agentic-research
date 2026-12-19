@@ -64,7 +64,7 @@
     "@eslint/js": "^10.0.1",
     "@eslint/markdown": "^8.0.3",
     "@seriousme/openapi-schema-validator": "^2.12.0",
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/bun": "^1.4.5",
     "@types/cookie-parser": "^1.4.7",
     "@types/cors": "^2.8.17",
