@@ -114,7 +114,7 @@
     "ioredis-mock": "^8.0.0",
     "@types/ioredis-mock": "^8.2.8",
     "jest-image-snapshot": "^6.5.2",
-    "jsdom": "^30.0.1",
+    "jsdom": "^31.3.0",
     "jsonc-eslint-parser": "^3.3.2",
     "playwright": "1.61.1",
     "playwright-core": "1.61.1",
